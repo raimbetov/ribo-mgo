@@ -1,0 +1,4 @@
+subset	n_query	n_ribosomal	n_significant_terms	n_translation_terms	top_translation_term	top_translation_p
+all cell-free-only	211	24	56	21	SRP-dependent cotranslational protein targeting to membrane	4.367e-05
+without Irshad	105	2	6	0	none significant	
+without Ashour	130	23	62	24	Viral mRNA Translation	9.149e-08

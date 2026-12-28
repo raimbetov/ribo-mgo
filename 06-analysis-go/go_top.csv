@@ -1,0 +1,23 @@
+term,source,neglog10p,found,term_size,translation,n_proteins
+focal adhesion,cellular component,34.13070859562738,93,425,False,1160
+cell-substrate junction,cellular component,33.25993968169014,93,435,False,1160
+cadherin binding,molecular function,27.386771610970772,78,335,False,1160
+cytosolic ribosome,cellular component,27.237784760768243,45,114,True,1160
+cytoplasmic translation,biological process,24.21692447786471,56,200,True,1160
+Selenoamino acid metabolism,Reactome pathway,24.161922523674836,50,117,False,1160
+Influenza Infection,Reactome pathway,23.04738887750737,56,154,False,1160
+structural constituent of cytoskeleton,molecular function,22.35072871370796,42,113,False,1160
+Influenza Viral RNA Transcription and Replication,Reactome pathway,21.085194921056107,50,133,False,1160
+Selenocysteine synthesis,Reactome pathway,20.855833351131334,42,94,False,1160
+Eukaryotic Translation Elongation,Reactome pathway,20.855833351131334,42,94,True,1160
+Peptide chain elongation,Reactome pathway,20.7090336837793,41,90,True,1160
+Regulation of expression of SLITs and ROBOs,Reactome pathway,20.425303258007546,56,171,False,1160
+actin binding,molecular function,20.08434995376185,80,447,False,1160
+ribosomal subunit,cellular component,19.991579785274528,48,184,True,1160
+Viral mRNA Translation,Reactome pathway,19.646540294281923,40,90,True,1160
+Nonsense-Mediated Decay (NMD),Reactome pathway,19.40372431245096,45,116,True,1160
+Nonsense Mediated Decay (NMD) enhanced by the Exon Junction Complex (EJC),Reactome pathway,19.40372431245096,45,116,True,1160
+Nonsense Mediated Decay (NMD) independent of the Exon Junction Complex (EJC),Reactome pathway,19.378634526628236,41,96,True,1160
+Signaling by ROBO receptors,Reactome pathway,19.304901388073134,62,217,False,1160
+SRP-dependent cotranslational protein targeting to membrane,Reactome pathway,18.998757643688588,44,113,True,1160
+Eukaryotic Translation Termination,Reactome pathway,18.778718156963453,40,94,True,1160

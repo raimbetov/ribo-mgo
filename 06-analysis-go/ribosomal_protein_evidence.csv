@@ -1,0 +1,46 @@
+gene,subunit,n_studies,evidence,studies
+RACK1,40S,2,both,Donnellan 2022; Irshad 2019
+RPL13,60S,2,both,Donnellan 2022; Irshad 2019
+RPL19,60S,2,both,Donnellan 2022; Irshad 2019
+RPL31,60S,2,both,Donnellan 2022; Irshad 2019
+RPL34,60S,2,both,Donnellan 2022; Irshad 2019
+RPLP2,60S,2,cell-free,Ashour 2020; Irshad 2019
+RPS17,40S,2,both,Ashour 2020; Donnellan 2022
+RPS19,40S,2,both,Donnellan 2022; Irshad 2019
+RPS2,40S,2,both,Donnellan 2022; Irshad 2019
+RPS4X,40S,2,both,Donnellan 2022; Irshad 2019
+RPS6,40S,2,both,Donnellan 2022; Irshad 2019
+RPL10,60S,1,in-cell,Donnellan 2022
+RPL10A,60S,1,cell-free,Irshad 2019
+RPL12,60S,1,cell-free,Irshad 2019
+RPL13A,60S,1,cell-free,Irshad 2019
+RPL15,60S,1,cell-free,Irshad 2019
+RPL21,60S,1,in-cell,Donnellan 2022
+RPL22,60S,1,cell-free,Irshad 2019
+RPL23A,60S,1,cell-free,Irshad 2019
+RPL24,60S,1,in-cell,Donnellan 2022
+RPL27,60S,1,cell-free,Irshad 2019
+RPL27A,60S,1,cell-free,Irshad 2019
+RPL30,60S,1,cell-free,Irshad 2019
+RPL4,60S,1,in-cell,Donnellan 2022
+RPL5,60S,1,cell-free,Irshad 2019
+RPL6,60S,1,cell-free,Irshad 2019
+RPL7,60S,1,cell-free,Irshad 2019
+RPL8,60S,1,in-cell,Zheng 2024
+RPLP0,60S,1,cell-free,Irshad 2019
+RPS10,40S,1,cell-free,Irshad 2019
+RPS11,40S,1,cell-free,Irshad 2019
+RPS14,40S,1,in-cell,Donnellan 2022
+RPS15,40S,1,in-cell,Donnellan 2022
+RPS18,40S,1,cell-free,Irshad 2019
+RPS25,40S,1,in-cell,Donnellan 2022
+RPS26,40S,1,in-cell,Donnellan 2022
+RPS27,40S,1,cell-free,Irshad 2019
+RPS27A,40S,1,in-cell,Donnellan 2022
+RPS28,40S,1,cell-free,Ashour 2020
+RPS3,40S,1,cell-free,Irshad 2019
+RPS3A,40S,1,cell-free,Irshad 2019
+RPS7,40S,1,cell-free,Irshad 2019
+RPS8,40S,1,cell-free,Irshad 2019
+RPS9,40S,1,cell-free,Irshad 2019
+UBA52,60S,1,in-cell,Alhujaily 2021

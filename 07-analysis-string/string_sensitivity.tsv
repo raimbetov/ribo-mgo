@@ -1,0 +1,9 @@
+string_version	min_score	proteins	mapped	nodes	edges	ribosomal_in_network	modules	modularity	ribosomal_in_module	module_size	mean_partners	pct_of_edges
+12.0	0.7	all	1143	929	7590	45	24-26	0.61-0.62	45	105-109	46.3-48.0	33
+12.0	0.7	without Irshad-only	1041	828	4956	23	24-26	0.66-0.67	23	89-95	22.5-23.8	21-22
+12.0	0.9	all	1143	752	3875	45	39-42	0.66	43-45	79-88	40.0-41.8	43-46
+12.0	0.9	without Irshad-only	1041	648	2239	23	41-45	0.75-0.76	22-23	63-80	17.4-20.1	28-32
+12.5	0.7	all	1143	993	9458	45	13-17	0.57	45	100-101	46.9-47.2	25
+12.5	0.7	without Irshad-only	1041	887	6466	23	12-16	0.56-0.59	23	77-84	24.1-25.3	15-16
+12.5	0.9	all	1143	830	4678	45	32-36	0.68-0.69	45	93-101	33.7-36.2	36
+12.5	0.9	without Irshad-only	1041	722	2941	23	35-36	0.71-0.73	23	74-99	15.5-17.3	22-26

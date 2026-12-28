@@ -54,8 +54,5 @@ extract-scripts/
 # with --candidates-output. The mapping itself and the review files are tracked.
 *.candidates.jsonl
 
-# Downstream analyses. Local-only for now; all three rebuild from
-# 04-data-merged/mgo-glycated-proteins.tsv.
-05-analysis-upset/
-06-analysis-go/
-07-analysis-string/
+# Results from before the December 2026 audit (1,162 proteins), kept locally.
+previous-1162/
