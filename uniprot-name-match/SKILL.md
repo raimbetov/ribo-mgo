@@ -70,7 +70,8 @@ This runner:
 - scores the candidates deterministically,
 - accepts only confident mappings by default,
 - writes a final TSV and a review TSV,
-- can optionally save raw candidates as JSONL for auditability.
+- can optionally save raw candidates as JSONL for auditability,
+- paces requests to UniProt's limit (about 100 per minute), retries failures, and aborts without output rather than reporting an unanswered query as "no candidates".
 
 Use the lower-level fetcher only when you need raw candidate sets:
 

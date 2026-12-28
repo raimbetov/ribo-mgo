@@ -22,11 +22,12 @@ import json
 from pathlib import Path
 
 import requests
-import time
 
 from fetch_uniprot_candidates import (
+    DEFAULT_DELAY,
     DEFAULT_ORGANISM_ID,
     InputRecord,
+    UniProtUnavailable,
     build_search_strategies,
     candidate_rank_key,
     entry_name,
@@ -87,15 +88,13 @@ def collect_candidates(
             candidate_map: dict[str, dict] = {}
 
             for strategy in build_search_strategies(record, organism_id):
-                try:
-                    results = fetch_results(
-                        session=session,
-                        query=strategy.query,
-                        size=api_size,
-                        timeout=timeout,
-                    )
-                except requests.RequestException:
-                    continue
+                results = fetch_results(
+                    session=session,
+                    query=strategy.query,
+                    size=api_size,
+                    timeout=timeout,
+                    delay=delay,
+                )
 
                 for result in results:
                     accession = result.get("primaryAccession", "")
@@ -111,8 +110,6 @@ def collect_candidates(
                 key=lambda item: candidate_rank_key(item, record.identifier),
             )
             cache[cache_key] = ranked[:candidate_limit]
-            if delay > 0:
-                time.sleep(delay)
 
         payloads.append(
             {
@@ -288,8 +285,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--delay",
         type=float,
-        default=0.2,
-        help="Delay in seconds between unique UniProt lookups (default: 0.2)",
+        default=DEFAULT_DELAY,
+        help=f"Delay in seconds before each UniProt request (default: {DEFAULT_DELAY})",
     )
     parser.add_argument(
         "--timeout",
@@ -361,4 +358,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except UniProtUnavailable as exc:
+        raise SystemExit(f"ERROR: {exc}\nNo output was written; rerun later.")

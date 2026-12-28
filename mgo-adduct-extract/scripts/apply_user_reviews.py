@@ -20,9 +20,13 @@ Three things this does that a plain join would not:
 * HONOURS `drop`. Those rows leave the dataset, so the output is no longer one
   row per input line -- 03-data-final/ is the only stage where that holds, and
   the reason the row count is reported explicitly.
-* ALLOWS ONE INPUT TO YIELD SEVERAL ROWS. Irshad prints "Nucleoside diphosphate
-  kinase (NME1-NME2)", one label covering two gene products; the review assigns
-  both NDKA and NDKB.
+* ALLOWS ONE INPUT TO YIELD SEVERAL ROWS, for a label covering several gene
+  products: repeat the `From` line once per entry. No current dataset needs it --
+  Irshad's "Nucleoside diphosphate kinase (NME1-NME2)" resolves to the
+  readthrough entry Q32Q12 on site evidence.
+* CAN OVERRIDE AN AUTOMATIC MAPPING. A decision wins even where the mapper
+  accepted a row (H3BNC9, whose adduct lies in its RPS17 portion). A decision
+  whose `From` matches no input line is an error, not a no-op.
 
 Provenance is kept: the `Source` column marks each row `auto` or `user-reviewed`,
 and `From` still holds the input line verbatim.
@@ -30,12 +34,12 @@ and `From` still holds the input line verbatim.
 import argparse
 import csv
 import glob
-import json
 import os
 import sys
 import time
 import urllib.parse
-import urllib.request
+
+from uniprot_http import UniProtUnavailable, get_json
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 MAP_DIR = os.path.join(ROOT, "02-data-processed", "uniprot-mapped")
@@ -78,13 +82,7 @@ def fetch(accessions, delay=0.2):
         query = " OR ".join(f"accession:{a}" for a in batch)
         url = (f"{API}?query={urllib.parse.quote(query)}&size=500"
                "&fields=accession,id,protein_name,gene_names,organism_name")
-        try:
-            with urllib.request.urlopen(url, timeout=60) as fh:
-                data = json.load(fh)
-        except Exception as exc:                       # noqa: BLE001
-            print(f"  WARNING: lookup failed for {batch[0]}..: {exc}")
-            continue
-        for rec in data.get("results", []):
+        for rec in get_json(url).get("results", []):
             found[rec.get("primaryAccession", "")] = rec
         time.sleep(delay)
     return found
@@ -155,6 +153,17 @@ def main():
             print("  -", p)
         return 1
     print("All user-assigned accessions resolve and their entry names agree.\n")
+
+    for key, rows in decisions.items():
+        src = os.path.join(MAP_DIR, f"{key}.uniprot.tsv")
+        inputs = {r["From"] for r in read_tsv(src)} if os.path.exists(src) else set()
+        problems += [f"{key}: no input line {d['From']!r}"
+                     for d in rows if d["From"] not in inputs]
+    if problems:
+        print("\nDECISIONS THAT MATCH NO INPUT:")
+        for p in problems:
+            print("  -", p)
+        return 1
 
     os.makedirs(args.out, exist_ok=True)
     rp = {}
@@ -241,4 +250,7 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except UniProtUnavailable as exc:
+        sys.exit(f"ERROR: {exc}\nNothing was written; rerun later.")

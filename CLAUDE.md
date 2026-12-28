@@ -19,7 +19,15 @@ Source data is gitignored deliberately: `00-data-raw/`, `00-full-text/`, `rp-scr
 source ribo-mgo-env/bin/activate   # python 3.12 venv, gitignored, holds requests + jupyter + pandas/scipy/seaborn
 ```
 
-There is no package manifest, test suite, or linter. Scripts are standalone `python3` files run directly.
+If imports fail with the venv active, check `python3 --version`: the packages live under `lib/python3.12`, so the venv's `bin/python3` must point at a 3.12 interpreter. An OS upgrade that moved `/usr/bin/python3` to 3.14 broke it once.
+
+There is no package manifest or linter. Scripts are standalone `python3` files run directly. The few tests are offline scripts, run the same way:
+
+```bash
+python3 uniprot-name-match/tests/test_parsing.py
+python3 uniprot-name-match/tests/test_network_failures.py
+python3 mgo-adduct-extract/tests/test_canonicalise.py
+```
 
 ## Directory pipeline
 
@@ -80,7 +88,7 @@ Review cases are resolved by hand into `02-data-processed/uniprot-mapped/user-re
 python3 mgo-adduct-extract/scripts/apply_user_reviews.py   # -> 03-data-final/
 ```
 
-This verifies every hand-assigned accession against live UniProt before accepting it, and fills `Protein names`/`Gene Names`/`Organism` from the record so a hand-entered row is as complete as a machine one. `Source` marks each row `auto` or `user-reviewed`. **`03-data-final/` is the only stage where output is not one row per input line**: `drop` removes a row (no UniProtKB entry — the note carries the UniParc ID), and one input may yield several rows (Irshad's `Nucleoside diphosphate kinase (NME1-NME2)` is one label over two gene products).
+This verifies every hand-assigned accession against live UniProt before accepting it, and fills `Protein names`/`Gene Names`/`Organism` from the record so a hand-entered row is as complete as a machine one. `Source` marks each row `auto` or `user-reviewed`. **`03-data-final/` is the only stage where output is not one row per input line**: `drop` removes a row (no UniProtKB entry — the note carries the UniParc ID), and one input may yield several rows if the review file repeats its `From` line (no current dataset does: Irshad's `Nucleoside diphosphate kinase (NME1-NME2)` resolves to the readthrough entry Q32Q12 on site evidence). A decision also overrides an automatic mapping: `H3BNC9` (WIL2-NS) is a CPEB1-RPS17 fusion entry whose adduct, R496, is RPS17 R47, so it is assigned to RPS17.
 
 Finally, merge the per-dataset lists into the canonical one:
 
@@ -90,9 +98,9 @@ python3 mgo-adduct-extract/scripts/merge_final_datasets.py   # -> 04-data-merged
 
 Per-dataset provenance (study, cell line, system, evidence class) lives in that script's `PROVENANCE` table, mirroring [01-data-extracted/MANIFEST.md](01-data-extracted/MANIFEST.md); a new dataset must be added there or the merge refuses to run.
 
-**Accessions are canonicalized before merging.** The papers key their tables differently — Donnellan's supplement is Proteome Discoverer output carrying TrEMBL and isoform accessions, the others give gene symbols or Swiss-Prot IDs — so the same protein otherwise appears under several accessions, and a protein reported *only* under a TrEMBL accession never matches a Swiss-Prot-keyed reference set at all. That is how RPS14 (A0A2R8Y811) and RPL10 (F8W7C6) went missing from the ribosomal count. Each unreviewed accession is resolved to its reviewed counterpart by exact gene-symbol lookup; anything ambiguous (no gene, no reviewed entry, or a gene with two reviewed entries) is kept as-is rather than guessed at, and every original accession survives in the `Accessions` column. Use `--no-canonicalize` to key strictly on what each paper printed.
+**Accessions are canonicalized before merging.** The papers key their tables differently — Donnellan's supplement is Proteome Discoverer output carrying TrEMBL and isoform accessions, the others give gene symbols or Swiss-Prot IDs — so the same protein otherwise appears under several accessions, and a protein reported *only* under a TrEMBL accession never matches a Swiss-Prot-keyed reference set at all. That is how RPS14 (A0A2R8Y811) and RPL10 (F8W7C6) went missing from the ribosomal count. Each unreviewed accession is resolved to its reviewed counterpart by exact gene-symbol lookup. A primary symbol beats a synonym (`PCM1` is also a synonym of MBD1), and where UniProt no longer names a gene the source table's `GN=` tag is used. Anything still ambiguous (no gene, no reviewed entry, or several equally good ones) is kept as-is rather than guessed at, and every original accession survives in the `Accessions` column. Use `--no-canonicalize` to key strictly on what each paper printed.
 
-**Read the `Evidence` column before drawing conclusions.** Irshad HMEC-1 and Ashour PDLF cell-free are lysates spiked with exogenous MG, not adducts formed in living cells, and are far deeper for that reason — 25 of the 45 ribosomal hits are cell-free only, and just 20 have any in-cell support.
+**Read the `Evidence` column before drawing conclusions.** Irshad HMEC-1 and Ashour PDLF cell-free are lysates spiked with exogenous MG, not adducts formed in living cells, and are far deeper for that reason — 24 of the 45 ribosomal hits are cell-free only, and just 21 have any in-cell support.
 
 Irshad's Table S3 prints per-row `MG Modification sites` and `Total arg`, which makes assignments falsifiable: an MG-H1 site at R77 requires an arginine at position 77, so a candidate whose residue 77 is serine is excluded regardless of how well its name matches. Use it when resolving that dataset's review cases.
 
@@ -131,7 +139,7 @@ Gotchas:
 - Pair an identifier with its protein name (`P08670<TAB>Vimentin`) wherever the source has both. An accession alone has nothing to fall back on if it is ever retired; the paired name makes the fallback work. `mgo-adduct-extract/scripts/make_uniprot_input.py` does this for every dataset.
 - Strip isoform suffixes first: UniProt does not resolve `P04075-2`. 53 Donnellan accessions are isoforms; the input generator strips them and the original stays in `01-data-extracted/`.
 - When a clue-set has two fields, `From` contains the TAB and the row is CSV-quoted, so `cut -f` mis-splits it — parse with a real CSV reader. Output is CRLF; the extracted TSVs are LF.
-- Requests are rate-limited by `--delay` (default 0.2 s) and cached per `(protein_name, gene_name, identifier)` within a run; network failures for one strategy are swallowed and the run continues with fewer candidates.
+- UniProt allows about 100 requests per minute. `--delay` (default 0.65 s) is applied before every request, so remapping all 11 datasets takes about an hour and a half; do not run datasets in parallel. Rate limits and transient errors are retried, and a request that still fails aborts the run with no output rather than leaving a row with fewer candidates. `apply_user_reviews.py` and `merge_final_datasets.py` behave the same way (`uniprot_http.py`).
 - Protein names in this domain routinely start with a digit (`40S ribosomal protein S4`, `14-3-3 protein eta`, `78 kDa glucose-regulated protein`, entry name `1433Z_HUMAN`). The input cleaner strips a leading number only when a separator and a space follow it. `uniprot-name-match/tests/test_parsing.py` pins this offline — run it after touching the parser; it needs no network.
 - Some review cases are genuine UniProt ambiguity, not weak matching. `40S ribosomal protein S4` is an exact alternative name of **both** P15880 (RPS2, historical `RPS4`/LLRep3 naming) and P62701 (RPS4X); they tie on score and a human has to choose.
 

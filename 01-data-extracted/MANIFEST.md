@@ -67,7 +67,7 @@ glucose-derived. No MGO adduct mass appears anywhere in its search space. "Methy
 the paper only in the Discussion, citing others' work.
 
 Its 5 cell-line datasets (HEK293T, Jurkat, MCF7, plus Expt 1/2 of MCF7) are therefore **not**
-extracted. → **`CLAUDE.md` lists Sun among the MGO papers and should be corrected.**
+extracted.
 
 ## Coverage gaps — these files are not the complete adduct lists
 
@@ -136,6 +136,7 @@ RPL8.
   failed mapping). All differences expected; nothing was lost relative to the earlier files.
 
 Cytoplasmic ribosomal proteins present per file, as a smoke test that the intended tables were
-extracted: Irshad HMEC-1 **29**, Donnellan WIL2-NS **16**, Ashour PDLF cell-free **3**
+extracted: Irshad HMEC-1 **29**, Donnellan WIL2-NS **16** (17 with
+RPS17, reported under the fusion entry `H3BNC9`), Ashour PDLF cell-free **3**
 (as entry names: RS17, RS28, RLA2), Donnellan OV90 **2**, Donnellan Caov3 **1** (RPS14), Alhujaily
 HEK293 **1** (UBA52), Zheng Fig4 **1** (RPL8), all others **0**.

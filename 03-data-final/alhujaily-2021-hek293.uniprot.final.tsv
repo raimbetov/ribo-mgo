@@ -143,5 +143,5 @@ Diphthamide biosynthesis protein-1	Q9BZG8	DPH1_HUMAN	2-(3-amino-3-carboxypropyl)
 Mitochondrial enoyl-CoA hydratase	P30084	ECHM_HUMAN	Enoyl-CoA hydratase, mitochondrial (Enoyl-CoA hydratase 1) (Short-chain enoyl-CoA hydratase)	ECHS1	Homo sapiens (Human)	user-reviewed	
 ABHD14A	Q9BUJ0	ABHEA_HUMAN	Protein ABHD14A (EC 3.-.-.-) (Alpha/beta hydrolase domain-containing protein 14A (Abhydrolase domain-containing protein 14A))	ABHD14A	Homo sapiens (Human)	auto	
 Scaffold attachment factor	Q14151	SAFB2_HUMAN	Scaffold attachment factor B2	SAFB2 KIAA0138	Homo sapiens (Human)	user-reviewed	
-Metastasis suppressor protein-1	Q13330	MTA1_HUMAN	Metastasis-associated protein MTA1	MTA1	Homo sapiens (Human)	user-reviewed	
+Metastasis suppressor protein-1	O43312	MTSS1_HUMAN	Protein MTSS 1 (Metastasis suppressor YGL-1) (Metastasis suppressor protein 1) (Missing in metastasis protein)	MTSS1 KIAA0429 MIM	Homo sapiens (Human)	user-reviewed	Table S7 row 7 of the same supplement lists this protein as MTSS1 (6.8-fold; the footnote says sevenfold). Previously assigned to MTA1, which is metastasis-associated protein 1.
 B-cell CLL/lymphoma 9-like protein	Q86UU0	BCL9L_HUMAN	B-cell CLL/lymphoma 9-like protein (B-cell lymphoma 9-like protein) (BCL9-like protein) (Protein BCL9-2)	BCL9L DLNB11	Homo sapiens (Human)	auto	

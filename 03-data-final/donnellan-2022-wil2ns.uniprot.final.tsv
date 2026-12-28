@@ -496,7 +496,7 @@ From	Entry	Entry Name	Protein names	Gene Names	Organism	Source	Notes
 "Q16222	UDP-N-acetylhexosamine pyrophosphorylase"	Q16222	UAP1_HUMAN	UDP-N-acetylhexosamine pyrophosphorylase (Antigen X (AGX)) (Protein-pyrophosphorylation enzyme (EC 2.7.4.-)) (Sperm-associated antigen 2) (UDP-N-acetylgalactosamine pyrophosphorylase (EC 2.7.7.83)) (UDP-N-acetylglucosamine pyrophosphorylase (EC 2.7.7.23))	UAP1 SPAG2	Homo sapiens (Human)	auto	
 "A0A087WT57	Uncharacterized protein (Fragment)"	A0A087WT57	A0A087WT57_HUMAN	Uncharacterized protein		Homo sapiens (Human)	auto	
 "Q5SNV9	Uncharacterized protein C1orf167"	Q5SNV9	CA167_HUMAN	Uncharacterized protein C1orf167	C1orf167	Homo sapiens (Human)	auto	
-"H3BNC9	Uncharacterized protein"	H3BNC9	H3BNC9_HUMAN	Cytoplasmic polyadenylation element-binding protein 1 (40S ribosomal protein S17) (Small ribosomal subunit protein eS17)		Homo sapiens (Human)	auto	
+"H3BNC9	Uncharacterized protein"	P08708	RS17_HUMAN	Small ribosomal subunit protein eS17 (40S ribosomal protein S17)	RPS17 RPS17L	Homo sapiens (Human)	user-reviewed	H3BNC9 is a CPEB1-RPS17 fusion entry: its residues 451-584 are RPS17 residues 2-135. The reported MG-H site R496 is RPS17 R47.
 "Q12965	Unconventional myosin-Ie"	Q12965	MYO1E_HUMAN	Unconventional myosin-Ie (Myosin-Ic) (Unconventional myosin 1E)	MYO1E MYO1C	Homo sapiens (Human)	auto	
 "B0I1T2	Unconventional myosin-Ig"	B0I1T2	MYO1G_HUMAN	Unconventional myosin-Ig	MYO1G HA2	Homo sapiens (Human)	auto	
 "A0A0J9YW50	Unconventional myosin-XVB"	A0A0J9YW50	A0A0J9YW50_HUMAN	Myosin XVB	MYO15B	Homo sapiens (Human)	auto	

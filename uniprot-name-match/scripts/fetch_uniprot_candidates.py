@@ -25,6 +25,12 @@ import requests
 BASE_URL = "https://rest.uniprot.org/uniprotkb/search"
 DEFAULT_ORGANISM_ID = "9606"
 
+# UniProt answers HTTP 429 beyond roughly 100 requests/minute (measured
+# December 2026), so requests -- not records -- are paced.
+DEFAULT_DELAY = 0.65
+MAX_ATTEMPTS = 6
+DEFAULT_RETRY_WAIT = 60.0
+
 ACCESSION_RE = re.compile(
     r"^(?:[OPQ][0-9][A-Z0-9]{3}[0-9]|[A-NR-Z][0-9](?:[A-Z][A-Z0-9]{2}[0-9]){1,2})$",
     re.IGNORECASE,
@@ -575,24 +581,63 @@ def heuristic_score(result: dict, record: InputRecord, strategy_name: str) -> in
     return score
 
 
+class UniProtUnavailable(RuntimeError):
+    """A query could not be answered, so any result built without it is unsafe."""
+
+
+def retry_wait(response: requests.Response) -> float:
+    try:
+        return max(0.0, float(response.headers.get("Retry-After", "")))
+    except ValueError:
+        return DEFAULT_RETRY_WAIT
+
+
 def fetch_results(
     session: requests.Session,
     query: str,
     size: int,
     timeout: float,
+    delay: float = 0.0,
 ) -> list[dict]:
-    response = session.get(
-        BASE_URL,
-        params={
-            "query": query,
-            "format": "json",
-            "fields": "accession,id,protein_name,gene_names,organism_name,reviewed",
-            "size": size,
-        },
-        timeout=timeout,
-    )
-    response.raise_for_status()
-    return response.json().get("results", [])
+    """Run one search, waiting out rate limits and transient failures.
+
+    Raises UniProtUnavailable once the attempts are used up. A failed query must
+    never look like an empty one: swallowing HTTP 429 used to turn real proteins
+    (LSM3) into "No UniProt candidates were retrieved" in a run that exited 0.
+    """
+    problem = ""
+    for attempt in range(MAX_ATTEMPTS):
+        if delay > 0:
+            time.sleep(delay)
+        wait = 2.0 * (attempt + 1)
+        try:
+            response = session.get(
+                BASE_URL,
+                params={
+                    "query": query,
+                    "format": "json",
+                    "fields": "accession,id,protein_name,gene_names,organism_name,reviewed",
+                    "size": size,
+                },
+                timeout=timeout,
+            )
+            if response.status_code == 400:
+                # UniProt cannot parse this query; retrying cannot help, and the
+                # record's other strategies still stand. Say so and move on.
+                print(f"WARNING: UniProt rejected query {query!r}", file=sys.stderr)
+                return []
+            if response.ok:
+                return response.json().get("results", [])
+            problem = f"HTTP {response.status_code}"
+            if response.status_code == 429:
+                wait = retry_wait(response)
+            elif response.status_code < 500:
+                break
+        except (requests.RequestException, ValueError) as exc:
+            problem = str(exc)
+        if attempt + 1 < MAX_ATTEMPTS:
+            time.sleep(wait)
+    raise UniProtUnavailable(f"UniProt query failed ({problem}): {query}")
 
 
 def read_input_records(path: str) -> list[InputRecord]:
@@ -636,8 +681,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--delay",
         type=float,
-        default=0.2,
-        help="Delay in seconds between unique UniProt lookups (default: 0.2)",
+        default=DEFAULT_DELAY,
+        help=f"Delay in seconds before each UniProt request (default: {DEFAULT_DELAY})",
     )
     parser.add_argument(
         "--timeout",
@@ -671,19 +716,13 @@ def main() -> int:
                 candidate_map: dict[str, dict] = {}
 
                 for strategy in build_search_strategies(record, args.organism_id):
-                    try:
-                        results = fetch_results(
-                            session=session,
-                            query=strategy.query,
-                            size=args.api_size,
-                            timeout=args.timeout,
-                        )
-                    except requests.RequestException as exc:
-                        print(
-                            f"Error searching for '{record.display_name}' with strategy '{strategy.name}': {exc}",
-                            file=sys.stderr,
-                        )
-                        continue
+                    results = fetch_results(
+                        session=session,
+                        query=strategy.query,
+                        size=args.api_size,
+                        timeout=args.timeout,
+                        delay=args.delay,
+                    )
 
                     for result in results:
                         accession = result.get("primaryAccession", "")
@@ -709,8 +748,6 @@ def main() -> int:
                     key=lambda item: candidate_rank_key(item, record.identifier),
                 )
                 cache[cache_key] = ranked[: args.candidate_limit]
-                if args.delay > 0:
-                    time.sleep(args.delay)
 
             payload = {
                 "input_name": record.display_name,
@@ -726,4 +763,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except UniProtUnavailable as exc:
+        raise SystemExit(f"ERROR: {exc}\nThe output file is incomplete; rerun later.")

@@ -34,16 +34,18 @@ masquerade as in-cell coverage, so each protein is marked `in-cell`,
 import argparse
 import csv
 import glob
-import json
 import os
+import re
 import sys
 import time
 import urllib.parse
-import urllib.request
 from collections import OrderedDict
+
+from uniprot_http import UniProtUnavailable, get_json
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SRC = os.path.join(ROOT, "03-data-final")
+EXTRACTED = os.path.join(ROOT, "01-data-extracted")
 RP_CSV = os.path.join(ROOT, "rp-script", "human_ribosomal_proteins.csv")
 OUT_DIR = os.path.join(ROOT, "04-data-merged")
 OUT = os.path.join(OUT_DIR, "mgo-glycated-proteins.tsv")
@@ -88,8 +90,7 @@ def join(values):
 
 def api_get(query, fields, size=500, timeout=60):
     url = f"{API}?query={urllib.parse.quote(query)}&fields={fields}&size={size}"
-    with urllib.request.urlopen(url, timeout=timeout) as fh:
-        return json.load(fh).get("results", [])
+    return get_json(url, timeout).get("results", [])
 
 
 def fetch_records(accessions, delay=0.15):
@@ -100,11 +101,8 @@ def fetch_records(accessions, delay=0.15):
     for i in range(0, len(accessions), 25):
         batch = accessions[i:i + 25]
         query = " OR ".join(f"accession:{a}" for a in batch)
-        try:
-            for rec in api_get(query, fields):
-                out[rec.get("primaryAccession", "")] = rec
-        except Exception as exc:                                # noqa: BLE001
-            print(f"  WARNING: metadata lookup failed near {batch[0]}: {exc}")
+        for rec in api_get(query, fields):
+            out[rec.get("primaryAccession", "")] = rec
         time.sleep(delay)
     return out
 
@@ -135,11 +133,44 @@ def describe(rec):
     return " ".join(names), genes
 
 
-def canonicalise(records, delay=0.15):
+def source_genes():
+    """{accession: gene} from the `GN=` tag of Donnellan's descriptions.
+
+    Some TrEMBL entries have since lost their gene name in UniProt (B4DY08 was
+    HNRNPC); the paper's own table still states it.
+    """
+    out = {}
+    for path in glob.glob(os.path.join(EXTRACTED, "Donnellan*.tsv")):
+        with open(path, newline="", encoding="utf-8") as fh:
+            for r in csv.DictReader(fh, delimiter="\t"):
+                m = re.search(r"\bGN=(\S+)", r["Description"])
+                if m:
+                    out[r["Accession"].split("-")[0]] = m.group(1)
+    return out
+
+
+def pick_reviewed(gene, hits):
+    """The one reviewed entry `gene` identifies, or None.
+
+    `gene_exact` also matches synonyms, so PCM1 returns both PCM1 and MBD1. The
+    entry whose primary symbol is the gene wins; otherwise only a lone hit counts.
+    """
+    def primary(hit):
+        genes = hit.get("genes") or [{}]
+        return genes[0].get("geneName", {}).get("value", "").upper()
+
+    exact = [h for h in hits if primary(h) == gene.upper()]
+    if len(exact) == 1:
+        return exact[0]
+    return hits[0] if len(hits) == 1 else None
+
+
+def canonicalise(records, fallback_genes=None, delay=0.15):
     """{accession: canonical accession} plus an audit row per unreviewed entry.
 
     Only unreviewed entries move, and only on an exact gene-symbol match to a
-    single reviewed human entry. Anything ambiguous stays put -- a wrong merge
+    single reviewed human entry (see pick_reviewed). `fallback_genes` supplies
+    the source table's gene where UniProt no longer lists one. Anything ambiguous stays put -- a wrong merge
     is far more damaging than an unmerged row, because it silently attributes
     one paper's evidence to a different protein.
     """
@@ -149,24 +180,26 @@ def canonicalise(records, delay=0.15):
             continue
         _, genes = describe(rec)
         entry_name = rec.get("uniProtkbId", "")
+        outcome = "canonicalised"
+        if not genes and (fallback_genes or {}).get(acc):
+            genes = [fallback_genes[acc]]
+            outcome = "canonicalised (gene from source table)"
         if not genes:
             audit.append([acc, entry_name, "", "", "", "kept: no gene name"])
             continue
         resolved = False
         for gene in genes:
-            try:
-                hits = api_get(
-                    f"gene_exact:{gene} AND reviewed:true AND organism_id:9606",
-                    "accession,id", size=10)
-            except Exception:                                   # noqa: BLE001
-                hits = []
+            hits = api_get(
+                f"gene_exact:{gene} AND reviewed:true AND organism_id:9606",
+                "accession,id,gene_names", size=10)
             time.sleep(delay)
-            if len(hits) == 1:
-                target = hits[0]["primaryAccession"]
+            hit = pick_reviewed(gene, hits)
+            if hit:
+                target = hit["primaryAccession"]
                 mapping[acc] = target
                 wanted.add(target)
                 audit.append([acc, entry_name, gene, target,
-                              hits[0].get("uniProtkbId", ""), "canonicalised"])
+                              hit.get("uniProtkbId", ""), outcome])
                 resolved = True
                 break
             if len(hits) > 1:
@@ -189,13 +222,17 @@ def main():
                     help="key strictly on the accession each paper printed")
     args = ap.parse_args()
 
+    # rp-script/ is untracked, so a fresh clone or worktree lacks it. Without it
+    # every protein would come out non-ribosomal.
+    if not os.path.exists(RP_CSV):
+        print(f"Missing ribosomal reference: {RP_CSV}")
+        return 1
     rp = {}
-    if os.path.exists(RP_CSV):
-        with open(RP_CSV, newline="", encoding="utf-8") as fh:
-            for r in csv.DictReader(fh):
-                rp[r["UniProt_ID"].strip()] = (r["Gene_Symbol"].strip(),
-                                               r["Unified_Nomenclature"].strip(),
-                                               r["Subunit"].strip())
+    with open(RP_CSV, newline="", encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            rp[r["UniProt_ID"].strip()] = (r["Gene_Symbol"].strip(),
+                                           r["Unified_Nomenclature"].strip(),
+                                           r["Subunit"].strip())
 
     files = sorted(glob.glob(os.path.join(SRC, "*.uniprot.final.tsv")))
     if not files:
@@ -229,13 +266,14 @@ def main():
     records = fetch_records(accessions)
     missing = accessions - set(records)
     if missing:
-        print(f"  WARNING: no metadata for {len(missing)}: {sorted(missing)[:5]}")
+        print(f"ERROR: no UniProt record for {len(missing)}: {sorted(missing)[:5]}")
+        return 1
 
     mapping, audit = {}, []
     if not args.no_canonicalize:
         n_unrev = sum(1 for r in records.values() if r.get("entryType") != REVIEWED)
         print(f"Canonicalising {n_unrev} unreviewed entries...")
-        mapping, audit, wanted = canonicalise(records)
+        mapping, audit, wanted = canonicalise(records, source_genes())
         extra = wanted - set(records)
         if extra:
             records.update(fetch_records(extra))
@@ -244,7 +282,7 @@ def main():
             w = csv.writer(fh, delimiter="\t")
             w.writerow(AUDIT_COLUMNS)
             w.writerows(audit)
-        moved = sum(1 for a in audit if a[5] == "canonicalised")
+        moved = sum(1 for a in audit if a[3])
         print(f"  {moved} moved to a reviewed entry, {len(audit) - moved} kept as-is")
 
     # ---- aggregate on the canonical accession
@@ -336,4 +374,7 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except UniProtUnavailable as exc:
+        sys.exit(f"ERROR: {exc}\nThe merged list was not written; rerun later.")
