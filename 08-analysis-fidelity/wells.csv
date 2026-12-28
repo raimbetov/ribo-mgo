@@ -1,0 +1,33 @@
+plasmid,construct,treatment,well,rluc,fluc,fluc_rluc,rel_misreading
+280,wild-type,untreated,1,845015,955753,1.13105,1.09861
+280,wild-type,untreated,2,903119,890900,0.98647,0.958175
+280,wild-type,untreated,3,866761,863502,0.99624,0.967665
+280,wild-type,untreated,4,845775,849463,1.00436,0.975553
+280,wild-type,koningic acid,1,932877,910469,0.97598,1.04791
+280,wild-type,koningic acid,2,964491,871900,0.904,0.970623
+280,wild-type,koningic acid,3,978918,888673,0.907811,0.974715
+280,wild-type,koningic acid,4,866026,812031,0.937652,1.00675
+321,near-cognate (CGC),untreated,1,752156,14568,0.0193683,0.0188128
+321,near-cognate (CGC),untreated,2,790781,20458,0.0258706,0.0251286
+321,near-cognate (CGC),untreated,3,777343,20577,0.0264709,0.0257117
+321,near-cognate (CGC),untreated,4,783680,17842,0.0227669,0.0221139
+321,near-cognate (CGC),koningic acid,1,817547,5368,0.00656598,0.00704988
+321,near-cognate (CGC),koningic acid,2,782224,5943,0.00759757,0.00815749
+321,near-cognate (CGC),koningic acid,3,842710,5748,0.00682085,0.00732353
+321,near-cognate (CGC),koningic acid,4,782677,5153,0.00658381,0.00706903
+331,non-cognate (AGA),untreated,1,871138,3731,0.0042829,0.00416006
+331,non-cognate (AGA),untreated,2,839190,3599,0.00428866,0.00416565
+331,non-cognate (AGA),untreated,3,893205,3258,0.00364754,0.00354292
+331,non-cognate (AGA),untreated,4,826392,3537,0.00428005,0.00415729
+331,non-cognate (AGA),koningic acid,1,791577,2825,0.00356883,0.00383184
+331,non-cognate (AGA),koningic acid,2,866357,3035,0.00350317,0.00376135
+331,non-cognate (AGA),koningic acid,3,861853,2999,0.00347971,0.00373616
+331,non-cognate (AGA),koningic acid,4,837656,2701,0.00322447,0.00346211
+414,read-through (D357X),untreated,1,38416,919,0.0239223,0.0232362
+414,read-through (D357X),untreated,2,47832,1072,0.0224118,0.0217689
+414,read-through (D357X),untreated,3,51462,910,0.017683,0.0171758
+414,read-through (D357X),untreated,4,46579,973,0.0208892,0.0202901
+414,read-through (D357X),koningic acid,1,40582,717,0.0176679,0.01897
+414,read-through (D357X),koningic acid,2,47008,966,0.0205497,0.0220642
+414,read-through (D357X),koningic acid,3,47994,849,0.0176897,0.0189934
+414,read-through (D357X),koningic acid,4,47246,882,0.0186682,0.0200441

@@ -1,0 +1,4 @@
+construct,reference,fold,ci_lo,ci_hi,p,welch_ci_lo,welch_ci_hi,welch_p
+near-cognate (CGC),non-cognate (AGA),0.350921,0.287282,0.428657,8.52338e-08,0.28232,0.436191,9.51125e-06
+near-cognate (CGC),read-through (D357X),0.332709,0.262581,0.421567,3.11581e-07,0.260029,0.425704,3.7064e-06
+non-cognate (AGA),read-through (D357X),0.948103,0.784072,1.14645,0.552442,0.774622,1.16044,0.55849

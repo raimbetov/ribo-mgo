@@ -56,3 +56,7 @@ extract-scripts/
 
 # Results from before the December 2026 audit (1,162 proteins), kept locally.
 previous-1162/
+
+# Fidelity files kept locally only: the second luciferase run, which is not a
+# replicate, and scripts and figures replaced in December 2026.
+08-analysis-fidelity/set-aside/
